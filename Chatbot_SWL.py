@@ -23,20 +23,18 @@
 #   OUTPUT  → where the response is shown back
 # =============================================================================
 
-import streamlit as st
 import os
+import streamlit as st
 from dotenv import load_dotenv
-from openai import OpenAI
 
-# Load variables from .env
+# Load local .env file when running locally
 load_dotenv()
 
-# Get the OpenAI API key securely
-API_KEY = os.getenv("OPENAI_API_KEY")
+# Check Streamlit Cloud secrets first, then fallback to local environment variables
+api_key = st.secrets.get("OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY")
 
-# Stop with a clear message if the key isn't found
-if not API_KEY:
-    st.error("OPENAI_API_KEY not found. Please check your .env file.")
+if not api_key:
+    st.error("OPENAI_API_KEY not found. Please check your app Secrets or .env file.")
     st.stop()
 
 client = OpenAI(api_key=API_KEY)
