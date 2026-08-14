@@ -26,18 +26,26 @@
 import os
 import streamlit as st
 from dotenv import load_dotenv
+from openai import OpenAI  # <--- Make sure this line is present!
 
-# Load local .env file when running locally
+# Load variables from your local .env file
 load_dotenv()
 
-# Check Streamlit Cloud secrets first, then fallback to local environment variables
-api_key = st.secrets.get("OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY")
+# Get the API key securely
+api_key = os.getenv("OPENAI_API_KEY")
 
 if not api_key:
-    st.error("OPENAI_API_KEY not found. Please check your app Secrets or .env file.")
+    try:
+        api_key = st.secrets["OPENAI_API_KEY"]
+    except Exception:
+        api_key = None
+
+if not api_key:
+    st.error("OPENAI_API_KEY not found. Please check your .env file or Streamlit Secrets.")
     st.stop()
 
-client = OpenAI(api_key=API_KEY)
+# Initialize the OpenAI client safely
+client = OpenAI(api_key=api_key)
 
 # -----------------------------------------------------------------------------
 # THE SYSTEM PROMPT — CC-SC-R VERSION
@@ -171,6 +179,7 @@ When asked "Does Structured Water work?", assess:
 
 CHECKPOINTS
 Before finalising, silently check:
+[ ] Simply highlight 'No' response to out of context questions 
 [ ] Context understood
 [ ] Evidence separated from claims and hypotheses
 [ ] Scientific reasoning is logically consistent
